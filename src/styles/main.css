@@ -477,33 +477,54 @@ h2 {
 }
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .stat-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   background: linear-gradient(180deg, #142e4d, #0c1f36);
   border: 1px solid #ffffff1c;
   border-radius: 12px;
-  padding: 8px 6px;
+  padding: 9px 6px;
 }
 .stat-card span {
   display: block;
-  font-size: 12px;
-  letter-spacing: 0.05em;
+  font-size: clamp(9.5px, 2.5vw, 12px);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
   color: #9cb6d4;
   margin-bottom: 5px;
 }
 .stat-card strong {
   display: block;
-  font: italic 900 24px/1 var(--display);
+  font: italic 900 clamp(17px, 4.8vw, 24px)/1 var(--display);
   color: #fff;
+  white-space: nowrap;
 }
 #sum-hp {
   color: #ff6171;
   font-family: Arial, sans-serif;
   font-style: normal;
-  font-size: 20px;
-  letter-spacing: 1px;
+  font-size: clamp(12.5px, 3.5vw, 20px);
+  letter-spacing: clamp(0px, 0.2vw, 1px);
+  white-space: nowrap;
+}
+@media (max-width: 440px) {
+  .panel {
+    padding: 24px 16px 20px;
+  }
+  #summary {
+    padding: 10px;
+  }
+  .stat-grid {
+    gap: 6px;
+  }
+  .stat-card {
+    padding: 8px 4px;
+  }
 }
 .sum-rail {
   height: 8px;
