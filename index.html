@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Đưa Sếp Đi Họp • Tòa nhà văn phòng</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0c203b;
+        color: #fff;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      body.preloading > :not(#loading) {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background: radial-gradient(circle at 50% 35%, #163256, #09172b 72%);
+        color: #fff;
+        text-align: center;
+        transition: opacity 0.28s ease;
+      }
+      #loading.fade {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #loading .loader-title {
+        font-size: clamp(24px, 4vw, 38px);
+        font-weight: 900;
+        font-style: italic;
+        letter-spacing: 0.04em;
+        color: #ffcf25;
+        text-shadow: 0 3px 0 #06172d;
+      }
+      #loading .loader-ring {
+        width: 46px;
+        height: 46px;
+        border: 4px solid #ffffff26;
+        border-top-color: #ffcf25;
+        border-right-color: #ef4925;
+        border-radius: 50%;
+        animation: bossrun-spin 0.75s linear infinite;
+      }
+      #loading .loader-text {
+        font-size: 15px;
+        font-weight: 700;
+        color: #dbe8f6;
+      }
+      @keyframes bossrun-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body class="preloading">
+    <canvas id="view"></canvas>
+    <div id="rush" hidden></div>
+    <div id="flash"></div>
+    <main id="menu">
+      <section class="brand">
+        <div class="tag">TÒA NHÀ VĂN PHÒNG <b>2 KM</b></div>
+        <h1>ĐƯA SẾP<br /><em>ĐI HỌP</em></h1>
+        <div class="ribbon">4 TẦNG • 1 CUỘC HỌP</div>
+      </section>
+      <section class="actions">
+        <button id="boss-chip" type="button" class="boss-chip"></button>
+        <div id="rule"></div>
+        <button id="start" class="primary">XUẤT PHÁT <span>»</span></button>
+      </section>
+      <div class="guide">
+        <b>↔</b> Kéo ngang để lái <b>↓</b> Kéo xuống để phanh
+      </div>
+    </main>
+    <div id="hud" hidden>
+      <div class="stats">
+        <strong id="speed"></strong> KM/H <time></time>
+        <div><span id="boss-label">SẾP</span> <span id="hearts"></span></div>
+      </div>
+      <div class="route">
+        <strong id="distance"></strong>
+        <div id="floor"></div>
+        <div class="rail"><div id="progress"></div></div>
+      </div>
+      <div id="danger" hidden>
+        GIỮ THĂNG BẰNG
+        <div class="rail"><div id="balance"></div></div>
+        <div id="tow">GHẾ ĐANG CHAO</div>
+      </div>
+      <div id="tip"></div>
+      <div id="bubble" hidden>
+        <b id="bubble-who">SẾP GỌI</b>
+        <div id="quote"></div>
+      </div>
+      <div id="pad" hidden><i></i></div>
+    </div>
+    <nav id="tools">
+      <button id="sfx" aria-label="Âm thanh" title="Âm thanh">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19"
+          />
+        </svg>
+      </button>
+      <button id="music" aria-label="Nhạc nền" title="Nhạc nền">
+        <svg viewBox="0 0 24 24">
+          <path d="M8 17V6L20 3V14M8 10L20 7" />
+          <circle cx="5" cy="17" r="3" />
+          <circle cx="17" cy="14" r="3" />
+        </svg>
+      </button>
+      <button id="settings" aria-label="Cài đặt" title="Cài đặt">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 7H8M14 7H21M4 17H13M19 17H21" />
+          <circle cx="11" cy="7" r="3" />
+          <circle cx="16" cy="17" r="3" />
+        </svg>
+      </button>
+      <button hidden id="pause" aria-label="Tạm dừng">Ⅱ</button>
+    </nav>
+    <div id="overlay" hidden>
+      <section class="panel">
+        <div class="panel-stripe" aria-hidden="true"></div>
+        <div id="badge" class="panel-badge"></div>
+        <h2></h2>
+        <p id="info"></p>
+        <div id="summary" hidden>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <span>QUÃNG ĐƯỜNG</span>
+              <strong id="sum-dist"></strong>
+            </div>
+            <div class="stat-card">
+              <span>THỜI GIAN</span>
+              <strong id="sum-time"></strong>
+            </div>
+            <div class="stat-card">
+              <span>TÌNH TRẠNG SẾP</span>
+              <strong id="sum-hp"></strong>
+            </div>
+          </div>
+          <div class="sum-rail">
+            <div id="sum-bar"></div>
+          </div>
+          <div class="sum-meta">
+            <span id="sum-floor"></span>
+            <span id="sum-left"></span>
+          </div>
+        </div>
+        <div id="boss-setup" hidden>
+          <div class="field-group">
+            <span class="field-label">Sếp bạn tên gì?</span>
+            <input
+              type="text"
+              id="boss-name"
+              maxlength="24"
+              autocomplete="off"
+              placeholder="VD: Hùng, Lan, Minh..."
+            />
+          </div>
+          <div class="field-group">
+            <span class="field-label">Giới tính Sếp</span>
+            <div class="gender-grid" role="radiogroup" aria-label="Giới tính Sếp">
+              <button
+                type="button"
+                id="gender-male"
+                class="gender-btn active"
+                data-gender="male"
+              >
+                ♂ Sếp Nam
+              </button>
+              <button
+                type="button"
+                id="gender-female"
+                class="gender-btn"
+                data-gender="female"
+              >
+                ♀ Sếp Nữ
+              </button>
+            </div>
+          </div>
+          <button id="boss-save" class="primary">LƯU &amp; XUẤT PHÁT »</button>
+          <button id="boss-cancel" class="ghost">ĐỂ SAU</button>
+        </div>
+        <div id="options" hidden>
+          <label
+            >Hồ sơ Sếp
+            <button type="button" id="edit-boss-opt" class="mini-btn">
+              ✎ Đổi tên / Giới tính
+            </button></label
+          >
+          <label
+            >Đồ họa<select id="quality">
+              <option>Tiết kiệm</option>
+              <option>Vừa</option>
+              <option>Cao</option>
+              <option>Rất cao</option>
+            </select></label
+          >
+          <label
+            >Độ nhạy <output id="sens"></output
+            ><input type="range" min="60" max="160" id="sensitivity"
+          /></label>
+          <label
+            >Âm lượng nhạc <output id="vol"></output
+            ><input type="range" min="0" max="100" id="volume"
+          /></label>
+          <label>Hỗ trợ khi té<input type="checkbox" id="assist" /></label>
+          <label>Hội thoại<input type="checkbox" id="dialogue" /></label>
+          <button id="done" class="primary">XONG</button>
+        </div>
+        <div id="choices">
+          <button id="resume" class="primary">▶ TIẾP TỤC CHẠY</button>
+          <button id="retry" class="primary">
+            🛗 VỀ THANG MÁY GẦN NHẤT (+2 GIÂY)
+          </button>
+          <button id="restart" class="secondary">↻ CHƠI LẠI TỪ ĐẦU</button>
+          <button id="home" class="ghost">⌂ VỀ MENU CHÍNH</button>
+        </div>
+      </section>
+    </div>
+    <canvas id="confetti" hidden></canvas>
+    <div id="loading" role="status" aria-live="polite">
+      <div class="loader-ring" aria-hidden="true"></div>
+      <div class="loader-title">ĐƯA SẾP ĐI HỌP</div>
+      <div class="loader-text">Đang lên tầng văn phòng…</div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
