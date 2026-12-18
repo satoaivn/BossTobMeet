@@ -195,6 +195,17 @@ export class SoundEngine {
     ][i];
     if (n) this.note(n, 0.19, n, 0, "sine", true);
   }
+  suspend() {
+    this.htmlAudio?.pause();
+    const c = this.ctx;
+    if (!c) return;
+    try {
+      this.wheel.gain.setValueAtTime(0, c.currentTime);
+    } catch {}
+    if (c.state === "running") {
+      void c.suspend().catch(() => {});
+    }
+  }
   dispose() {
     this.htmlAudio?.pause();
     this.htmlAudio = undefined;

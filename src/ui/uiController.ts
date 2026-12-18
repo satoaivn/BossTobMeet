@@ -80,7 +80,20 @@ export class UIController {
     window.addEventListener("pointerdown", unlockAudio, { passive: true });
     window.addEventListener("click", unlockAudio, { passive: true });
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) this.audio.unlock();
+      if (document.hidden) {
+        this.audio.suspend();
+        this.reset();
+        if (
+          s.phase === "playing" ||
+          s.phase === "countdown" ||
+          s.phase === "falling"
+        )
+          this.pause();
+      }
+    });
+    window.addEventListener("pagehide", () => {
+      this.audio.suspend();
+      this.reset();
     });
     el("#start").onclick = () => {
       if (!opt.bossConfigured) this.openBossModal(true);
@@ -188,6 +201,7 @@ export class UIController {
           if (this.drag?.id === e.pointerId) this.reset();
         };
     window.addEventListener("blur", () => {
+      this.audio.suspend();
       this.reset();
       if (
         s.phase === "playing" ||
